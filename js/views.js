@@ -1,8 +1,8 @@
 // الشاشات: المكتبة، الديوان والفهرس، المقدمة، القارئ، البحث، المفضلة
-import { h, svg, ICONS, ornament, display, highlight, toast, copyText, navigate, setUrlQuietly, goBack } from './util.js?v=e9b5215337';
-import * as data from './data.js?v=e9b5215337';
-import * as store from './store.js?v=e9b5215337';
-import { search, queryWords } from './search.js?v=e9b5215337';
+import { h, svg, ICONS, ornament, display, highlight, toast, copyText, navigate, setUrlQuietly, goBack } from './util.js?v=306cad4961';
+import * as data from './data.js?v=306cad4961';
+import * as store from './store.js?v=306cad4961';
+import { search, queryWords } from './search.js?v=306cad4961';
 
 const href = {
   library: () => '/',
@@ -679,7 +679,7 @@ export async function pageView(bookId, nStr) {
   // ثلاث درجات: نسخة خفيفة فورية ← نسخة الهاتف (واضحة تمامًا على شاشته) ← الأصلية عند التكبير أو في الشاشات الكبيرة
   const level = new Array(N + 1).fill(0);
   let zoomed = false;
-  const needFull = () => zoomed || !meta.mids || (stack.clientWidth || innerWidth) * (devicePixelRatio || 1) > 1300;
+  const needFull = () => zoomed || !meta.mids || (stack.clientWidth || innerWidth) * (devicePixelRatio || 1) > 1500;
   const upgrade = (k) => {
     if (k < 1 || k > N) return;
     const want = needFull() ? 2 : 1;
