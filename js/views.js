@@ -1,8 +1,8 @@
 // الشاشات: المكتبة، الديوان والفهرس، المقدمة، القارئ، البحث، المفضلة
-import { h, svg, ICONS, ornament, display, highlight, toast, copyText, navigate, setUrlQuietly, goBack } from './util.js?v=306cad4961';
-import * as data from './data.js?v=306cad4961';
-import * as store from './store.js?v=306cad4961';
-import { search, queryWords } from './search.js?v=306cad4961';
+import { h, svg, ICONS, ornament, display, highlight, toast, copyText, navigate, setUrlQuietly, goBack } from './util.js?v=55aa5632d1';
+import * as data from './data.js?v=55aa5632d1';
+import * as store from './store.js?v=55aa5632d1';
+import { search, queryWords } from './search.js?v=55aa5632d1';
 
 const href = {
   library: () => '/',
@@ -387,8 +387,7 @@ function proseView(meta) {
     backIcon('/'),
     h('a', { class: 'icon-btn', href: '/', 'aria-label': 'المكتبة', title: 'المكتبة' }, svg(ICONS.library)),
     h('div', { class: 'crumb' }, meta.shortTitle),
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'تصغير الخط', onclick: () => sizeToast(store.stepSize(-1)) }, svg(ICONS.textSmall)),
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'تكبير الخط', onclick: () => sizeToast(store.stepSize(1)) }, svg(ICONS.textSize)));
+    readSettings());
   const frame = h('article', { class: 'q-frame pr-frame' }, head,
     body,
     h('div', { class: 'q-end' }, 'تَمَّ بِحَمْدِ اللهِ'));
@@ -485,8 +484,7 @@ function qasidaView(meta) {
     backIcon('/'),
     h('a', { class: 'icon-btn', href: '/', 'aria-label': 'المكتبة', title: 'المكتبة' }, svg(ICONS.library)),
     h('div', { class: 'crumb' }, meta.shortTitle),
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'تصغير الخط', onclick: () => sizeToast(store.stepSize(-1)) }, svg(ICONS.textSmall)),
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'تكبير الخط', onclick: () => sizeToast(store.stepSize(1)) }, svg(ICONS.textSize)));
+    readSettings());
   // اللازمة: بيت يُردَّد مع القصيدة، في الوسط بإطار مزخرف
   const refrain = meta.refrain ? h('section', { class: 'q-refrain', 'aria-label': 'اللازمة' },
     meta.refrain.verses.map((v) => h('div', { class: 'rf-v' }, v.map((t) => h('span', { class: 'rf-s' }, t)))),
@@ -588,6 +586,23 @@ async function renderPdfPage(url, n, canvas, box) {
 // ——— زرّ الفهرس العائم: قائمة تظهر من الأسفل، والقسم الحالي عليه علامة، وورد اليوم مميّز ———
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const normDay = (s) => (s || '').replace(/[إأآ]/g, 'ا').replace(/[ً-ْ]/g, '');
+/** زر واحد «إعدادات القراءة» يجمع حجم الخط ووضع القراءة وما يُضاف من أوامر، بأسماء مكتوبة واضحة */
+function readSettings(extra = []) {
+  const items = [
+    { icon: ICONS.textSize, label: 'تكبير الخط', keep: true, run: () => sizeToast(store.stepSize(1)) },
+    { icon: ICONS.textSmall, label: 'تصغير الخط', keep: true, run: () => sizeToast(store.stepSize(-1)) },
+    { icon: ICONS.moon, label: 'لون الصفحة: عاجي، أبيض، ليلي', keep: true, run: () => toast(`وضع القراءة: ${store.MODE_NAMES[store.cycleMode()]}`) },
+    ...extra];
+  const wrap = h('div', { class: 'rs-wrap' });
+  const menu = h('div', { class: 'rs-menu', role: 'menu', hidden: true },
+    items.map((it) => h('button', { type: 'button', role: 'menuitem', onclick: (e) => { e.stopPropagation(); it.run(); if (!it.keep) close(); } }, svg(it.icon), h('span', null, it.label))));
+  const btn = h('button', { class: 'icon-btn rs-btn', type: 'button', 'aria-label': 'إعدادات القراءة', title: 'إعدادات القراءة', 'aria-haspopup': 'true', 'aria-expanded': 'false' }, svg(ICONS.textSize), h('span', { class: 'rs-lbl' }, 'القراءة'));
+  const outside = (e) => { if (!wrap.contains(e.target)) close(); };
+  function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', outside, true); }
+  btn.onclick = () => { if (!menu.hidden) return close(); menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); setTimeout(() => document.addEventListener('click', outside, true)); };
+  wrap.append(btn, menu); return wrap;
+}
+
 function attachToc(view, heading, getItems) {
   const today = normDay(DAYS[new Date().getDay()]);
   const close = () => { sheet.hidden = true; scrim.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
@@ -848,16 +863,13 @@ export async function poemView(bookId, poemId, params) {
     backIcon(`${href.book(bookId)}?p=${poemId}`),
     h('a', { class: 'icon-btn', href: `${href.book(bookId)}?p=${poemId}`, 'aria-label': 'العودة إلى الفهرس', title: 'الفهرس' }, svg(ICONS.list)),
     h('div', { class: 'crumb' }, h('a', { href: href.book(bookId) }, meta.shortTitle), sec.title ? ` › ${sec.title}` : ''),
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'تصغير الخط', title: 'تصغير الخط', onclick: () => sizeToast(store.stepSize(-1)) }, svg(ICONS.textSmall)),
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'تكبير الخط', title: 'تكبير الخط', onclick: () => sizeToast(store.stepSize(1)) }, svg(ICONS.textSize)),
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'تغيير وضع القراءة', title: 'وضع القراءة', onclick: () => toast(`وضع القراءة: ${store.MODE_NAMES[store.cycleMode()]}`) }, svg(ICONS.moon)),
     favBtn,
-    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'نسخ القصيدة', title: 'نسخ', onclick: async () => toast((await copyText(plain())) ? 'نُسخت القصيدة.' : 'تعذّر النسخ.') }, svg(ICONS.copy)),
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'مشاركة القصيدة', title: 'مشاركة', onclick: async () => {
       const shareData = { title: `${title} — ${meta.shortTitle}`, text: `«${title}» — ${display(poem.author)}\nمن ${meta.title}`, url: link() };
       if (navigator.share) { try { await navigator.share(shareData); return; } catch (e) { if (e.name === 'AbortError') return; } }
       toast((await copyText(`${shareData.text}\n${shareData.url}`)) ? 'نُسخ رابط القصيدة للمشاركة.' : 'تعذّرت المشاركة.');
-    } }, svg(ICONS.share)));
+    } }, svg(ICONS.share)),
+    readSettings([{ icon: ICONS.copy, label: 'نسخ القصيدة كاملة', run: async () => toast((await copyText(plain())) ? 'نُسخت القصيدة.' : 'تعذّر النسخ.') }]));
 
   const head = h('header', { class: 'poem-head' },
     sec.title ? h('div', { class: 'sec' }, sec.title) : null,
@@ -1198,7 +1210,7 @@ function audioSaveRow(r, audio) {
 }
 function recordingsPanel(recs, title, author, bookTitle, opts = {}) {
   if (!recs.length) {
-    return h('div', { class: 'listen none' }, svg(ICONS.noAudio), h('span', null, 'لا يوجد تسجيل لهذه القصيدة'));
+    return h('div', { class: 'listen none', hidden: true });   // لا تسجيل: لا يُعرض شيء
   }
   const box = h('section', { class: 'listen', 'aria-label': 'التسجيل' });
   recs.forEach((r) => {

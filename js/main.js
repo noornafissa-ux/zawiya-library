@@ -1,8 +1,8 @@
 // نقطة البدء: التوجيه، القائمة، الإعدادات، عامل الخدمة
-import { h, toast, HASH_MODE, currentPath, navigate } from './util.js?v=306cad4961';
-import * as store from './store.js?v=306cad4961';
-import * as data from './data.js?v=306cad4961';
-import * as V from './views.js?v=306cad4961';
+import { h, toast, HASH_MODE, currentPath, navigate } from './util.js?v=55aa5632d1';
+import * as store from './store.js?v=55aa5632d1';
+import * as data from './data.js?v=55aa5632d1';
+import * as V from './views.js?v=55aa5632d1';
 
 const main = document.getElementById('main');
 let current = null;
